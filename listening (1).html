@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>聽力反應練習・健康與醫療</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef6f5; --bg2:#e4f1ee; --card:#ffffff;
+    --primary:#0f766e; --primary-dark:#0b5a54; --primary-light:#14b8a6;
+    --danger:#e11d48; --danger-soft:#fde8ec;
+    --blue:#3b82c4; --blue-soft:#e7f1fb;
+    --amber:#e0973a; --amber-soft:#fdf1e2;
+    --text:#0b2027; --muted:#5c7a79; --border:#d7e7e4;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:radial-gradient(circle at 15% 8%, #ffffff 0%, transparent 45%), linear-gradient(180deg,var(--bg) 0%, var(--bg2) 100%);
+    font-family:'Noto Sans TC','Space Grotesk',sans-serif; color:var(--text); padding:0 0 60px;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:20px 16px 0;}
+
+  .chart-header{
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    padding:22px 24px 18px; position:relative; overflow:hidden; box-shadow:0 4px 18px rgba(15,118,110,0.07);
+  }
+  .cross-tag{position:absolute; top:18px; right:20px; width:38px;height:38px;border-radius:10px; background:var(--danger); display:flex;align-items:center;justify-content:center;}
+  .cross-tag::before{content:"";width:18px;height:5px;background:#fff;border-radius:2px;position:absolute;}
+  .cross-tag::after{content:"";width:5px;height:18px;background:#fff;border-radius:2px;position:absolute;}
+  .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--primary);font-weight:600;display:flex;align-items:center;gap:8px;}
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--danger);animation:pulse 1.6s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.35;transform:scale(1.3);}}
+  h1.title{font-family:'Space Grotesk',sans-serif;font-size:clamp(26px,5vw,36px);font-weight:700;margin:6px 0 2px;letter-spacing:-.01em;}
+  .sub{color:var(--muted);font-size:14px;margin:0 0 14px;}
+  .ecg{width:100%;height:40px;display:block;}
+  .ecg path{fill:none;stroke:var(--primary-light);stroke-width:2.5;stroke-dasharray:600;stroke-dashoffset:600;animation:draw 3.2s linear infinite;}
+  @keyframes draw{to{stroke-dashoffset:-600;}}
+
+  .menu{display:none;}
+  .menu.active{display:block;}
+  .level-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:20px;}
+  .level-card{
+    background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:20px;cursor:pointer;
+    transition:.18s; position:relative; overflow:hidden;
+  }
+  .level-card:hover{border-color:var(--primary-light);transform:translateY(-2px);box-shadow:0 8px 20px rgba(15,118,110,0.1);}
+  .level-card .badge{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:700;letter-spacing:.08em;
+    padding:3px 10px;border-radius:20px;display:inline-block;margin-bottom:10px;
+  }
+  .level-card h3{font-family:'Space Grotesk';font-size:19px;margin:0 0 4px;color:var(--primary-dark);}
+  .level-card p{font-size:12.5px;color:var(--muted);margin:0 0 12px;line-height:1.5;}
+  .level-card .count{font-size:13px;font-weight:700;color:var(--primary);}
+  .part-btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+  .part-btn{
+    font-family:'Space Grotesk';font-weight:600;font-size:12.5px;padding:8px 14px;border-radius:9px;
+    border:1.5px solid var(--primary-light);background:#fff;color:var(--primary-dark);cursor:pointer;
+  }
+  .part-btn:hover{background:var(--blue-soft);}
+
+  .quiz-view{display:none;}
+  .quiz-view.active{display:block;}
+  .quiz-top{display:flex;justify-content:space-between;align-items:center;margin:18px 0 10px;flex-wrap:wrap;gap:10px;}
+  .home-btn{
+    font-family:'Space Grotesk';font-weight:600;font-size:12.5px;background:#fff;color:var(--muted);
+    border:1.5px solid var(--border);border-radius:9px;padding:8px 13px;cursor:pointer;transition:.15s;
+    display:flex;flex-direction:column;align-items:flex-start;line-height:1.3;order:-1;
+  }
+  .home-btn:hover{border-color:var(--danger);color:var(--danger);background:var(--danger-soft);}
+  .home-btn .home-sub{font-size:9.5px;font-weight:400;font-style:italic;}
+  .quiz-title{font-family:'Space Grotesk';font-weight:700;font-size:16px;color:var(--primary-dark);}
+  .quiz-title .sub2{display:block;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:11.5px;color:var(--muted);margin-top:2px;}
+  .score-pill{
+    font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:700;background:var(--blue-soft);
+    color:var(--primary-dark);padding:7px 14px;border-radius:20px;
+  }
+  .progress-bar{height:6px;background:var(--border);border-radius:4px;overflow:hidden;margin-bottom:20px;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--primary-light),var(--primary));transition:width .3s;}
+
+  .qcard{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:26px;text-align:center;}
+  .listen-zone{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:22px;}
+  .play-btn{
+    width:92px;height:92px;border-radius:50%;border:none;cursor:pointer;
+    background:linear-gradient(150deg,var(--primary),var(--primary-dark));color:#fff;font-size:34px;
+    box-shadow:0 10px 24px rgba(15,118,110,0.28); transition:.15s; position:relative;
+  }
+  .play-btn:hover{transform:scale(1.05);}
+  .play-btn:active{transform:scale(0.96);}
+  .play-btn.playing{animation:playing-pulse 1s infinite;}
+  @keyframes playing-pulse{0%,100%{box-shadow:0 0 0 0 rgba(15,118,110,.35);}50%{box-shadow:0 0 0 14px rgba(15,118,110,0);}}
+  .play-label{font-size:12.5px;color:var(--muted);font-family:'IBM Plex Mono',monospace;}
+  .replay-count{font-size:11px;color:var(--muted);}
+
+  .timer-ring{position:relative;width:56px;height:56px;margin:0 auto 4px;}
+  .timer-ring svg{width:100%;height:100%;}
+  #timerRing{stroke-dasharray:157.08;stroke-dashoffset:0;transition:stroke-dashoffset .1s linear, stroke .3s;}
+  .timer-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk';font-size:18px;font-weight:700;color:var(--primary-dark);}
+
+  .claim-box{
+    background:var(--blue-soft);border-radius:12px;padding:14px 18px;margin-bottom:20px;font-size:15.5px;
+    font-weight:600;color:var(--text);line-height:1.5;
+  }
+  .claim-box .qtag{display:block;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--blue);font-weight:700;margin-bottom:4px;letter-spacing:.05em;}
+  .claim-box .claim-py{font-family:'IBM Plex Mono',monospace;font-size:11.5px;font-weight:400;font-style:italic;color:var(--blue);margin-top:5px;}
+
+  .tf-btns{display:flex;gap:16px;justify-content:center;margin-bottom:6px;}
+  .tf-btn{
+    width:130px;padding:16px 0;border-radius:14px;border:2px solid var(--border);background:#fff;cursor:pointer;
+    font-family:'Space Grotesk';font-weight:700;font-size:17px;transition:.15s;color:var(--text);
+  }
+  .tf-btn.true-btn:hover{border-color:var(--primary);background:#e3f6f3;}
+  .tf-btn.false-btn:hover{border-color:var(--danger);background:var(--danger-soft);}
+
+  .mc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px;}
+  @media(max-width:560px){.mc-grid{grid-template-columns:1fr;}}
+  .mc-btn{
+    text-align:left;padding:13px 16px;border-radius:12px;border:2px solid var(--border);background:#fff;
+    cursor:pointer;font-size:14.5px;color:var(--text);transition:.15s;font-family:'Noto Sans TC';
+  }
+  .mc-btn:hover{border-color:var(--primary-light);background:#f4fbfa;}
+  .mc-btn .lbl{font-family:'IBM Plex Mono',monospace;font-weight:700;color:var(--primary);margin-right:6px;}
+  .mc-btn .mc-py{font-family:'IBM Plex Mono',monospace;font-size:10.5px;font-style:italic;color:var(--muted);margin-left:20px;}
+
+  .locked .tf-btn, .locked .mc-btn{cursor:default;pointer-events:none;}
+  .correct-choice{border-color:var(--primary)!important;background:#d9f3ee!important;font-weight:700;}
+  .wrong-choice{border-color:var(--danger)!important;background:var(--danger-soft)!important;}
+
+  .reveal{display:none;margin-top:20px;border-top:1px dashed var(--border);padding-top:18px;text-align:left;}
+  .reveal.show{display:block;animation:fade .3s;}
+  @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+  .reveal-block{background:#fbfefd;border:1px solid var(--border);border-radius:12px;padding:12px 16px;margin-bottom:10px;}
+  .reveal-block .zh{font-size:15px;font-weight:600;color:var(--text);}
+  .reveal-block .py{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--blue);margin-top:3px;}
+  .reveal-block .vi{font-size:12.5px;color:var(--muted);margin-top:4px;font-style:italic;}
+  .reveal-block .tag{font-size:10px;font-weight:700;color:var(--primary);letter-spacing:.06em;font-family:'IBM Plex Mono',monospace;}
+
+  .feedback-banner{font-family:'Space Grotesk';font-weight:700;font-size:15px;margin-bottom:4px;min-height:22px;}
+  .feedback-banner.ok{color:var(--primary-dark);}
+  .feedback-banner.bad{color:var(--danger);}
+
+  .btn{
+    font-family:'Space Grotesk';font-weight:600;font-size:13.5px;background:var(--primary);color:#fff;
+    border:none;border-radius:10px;padding:11px 22px;cursor:pointer;transition:.15s;
+  }
+  .btn:hover{background:var(--primary-dark);}
+  .btn.secondary{background:#fff;color:var(--primary);border:1.5px solid var(--primary-light);}
+  .btn.secondary:hover{background:var(--blue-soft);}
+  .btn:disabled{opacity:.4;cursor:not-allowed;}
+  .btn-row{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap;}
+
+  .summary{display:none;text-align:center;padding:30px 20px;}
+  .summary.show{display:block;}
+  .summary .big-score{font-family:'Space Grotesk';font-size:52px;font-weight:700;color:var(--primary-dark);}
+  .summary .msg{font-size:15px;color:var(--text);margin:8px 0 20px;}
+
+  ::-webkit-scrollbar{height:6px;}
+  ::-webkit-scrollbar-thumb{background:var(--primary-light);border-radius:3px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="chart-header">
+    <div class="cross-tag"></div>
+    <div class="eyebrow"><span class="dot"></span> 反應訓練・LISTENING REFLEX・健康與醫療</div>
+    <h1 class="title">聽力反應練習</h1>
+    <p class="sub">Luyện nghe phản xạ ・ Chủ đề: Sức khỏe – Rèn luyện sức khỏe – Y tế</p>
+    <svg class="ecg" viewBox="0 0 600 40" preserveAspectRatio="none">
+      <path d="M0,20 L120,20 L140,4 L160,36 L180,20 L220,20 L235,12 L250,28 L265,20 L600,20"/>
+    </svg>
+  </div>
+
+  <div id="menuView" class="menu active"></div>
+  <div id="quizView" class="quiz-view"></div>
+
+</div>
+<script>
+const QUIZ_DATA = {"level1A": [{"audio": "陳先生每天早上七點去公園跑步。", "claim": "陳先生每天早上運動。", "answer": true, "viA": "Anh Trần sáng nào cũng 7 giờ ra công viên chạy bộ.", "viC": "Anh Trần sáng nào cũng tập thể dục.", "pyA": "chén xiān shēng měi tiān zǎo shàng qī diǎn qù gōng yuán pǎo bù。", "pyC": "chén xiān shēng měi tiān zǎo shàng yùn dòng。"}, {"audio": "王小姐感冒了，她今天沒有去上班。", "claim": "王小姐今天有去上班。", "answer": false, "viA": "Cô Vương bị cảm, hôm nay cô không đi làm.", "viC": "Hôm nay cô Vương có đi làm.", "pyA": "wáng xiǎo jiě gǎn mào le， tā jīn tiān méi yǒu qù shàng bān。", "pyC": "wáng xiǎo jiě jīn tiān yǒu qù shàng bān。"}, {"audio": "我昨天晚上十二點才睡覺，今天很累。", "claim": "我昨天很早睡覺。", "answer": false, "viA": "Tối qua tôi 12 giờ mới ngủ, hôm nay rất mệt.", "viC": "Tối qua tôi ngủ rất sớm.", "pyA": "wǒ zuó tiān wǎn shàng shí èr diǎn cái shuì jiào， jīn tiān hěn lèi。", "pyC": "wǒ zuó tiān hěn zǎo shuì jiào。"}, {"audio": "醫生說我要多喝水，多休息。", "claim": "醫生叫我少喝水。", "answer": false, "viA": "Bác sĩ nói tôi phải uống nhiều nước, nghỉ ngơi nhiều.", "viC": "Bác sĩ bảo tôi uống ít nước.", "pyA": "yī shēng shuō wǒ yào duō hē shuǐ， duō xiū xi。", "pyC": "yī shēng jiào wǒ shǎo hē shuǐ。"}, {"audio": "林小姐每個星期游泳三次。", "claim": "林小姐常常游泳。", "answer": true, "viA": "Cô Lâm mỗi tuần bơi 3 lần.", "viC": "Cô Lâm thường xuyên đi bơi.", "pyA": "lín xiǎo jiě měi gè xīng qī yóu yǒng sān cì。", "pyC": "lín xiǎo jiě cháng cháng yóu yǒng。"}, {"audio": "他喉嚨很痛，也一直咳嗽。", "claim": "他的喉嚨不舒服。", "answer": true, "viA": "Anh ấy đau họng, còn ho liên tục.", "viC": "Cổ họng anh ấy khó chịu.", "pyA": "tā hóu lóng hěn tòng， yě yì zhí ké sou。", "pyC": "tā de hóu lóng bù shū fu。"}, {"audio": "護士幫他量體溫，是三十八度。", "claim": "他的體溫是三十六度。", "answer": false, "viA": "Y tá đo thân nhiệt cho anh ấy, là 38 độ.", "viC": "Thân nhiệt anh ấy là 36 độ.", "pyA": "hù shì bāng tā liáng tǐ wēn， shì sān shí bā dù。", "pyC": "tā de tǐ wēn shì sān shí liù dù。"}, {"audio": "小美今天請假去看醫生。", "claim": "小美今天去上班。", "answer": false, "viA": "Hôm nay Tiểu Mỹ xin nghỉ đi khám bác sĩ.", "viC": "Hôm nay Tiểu Mỹ đi làm.", "pyA": "xiǎo měi jīn tiān qǐng jià qù kàn yī shēng。", "pyC": "xiǎo měi jīn tiān qù shàng bān。"}, {"audio": "多吃蔬菜水果對身體很好。", "claim": "蔬菜水果對身體不好。", "answer": false, "viA": "Ăn nhiều rau củ quả rất tốt cho cơ thể.", "viC": "Rau củ quả không tốt cho cơ thể.", "pyA": "duō chī shū cài shuǐ guǒ duì shēn tǐ hěn hǎo。", "pyC": "shū cài shuǐ guǒ duì shēn tǐ bù hǎo。"}, {"audio": "他每天都吃早餐，很少熬夜。", "claim": "他很注重健康。", "answer": true, "viA": "Anh ấy ngày nào cũng ăn sáng, ít khi thức khuya.", "viC": "Anh ấy rất chú trọng sức khỏe.", "pyA": "tā měi tiān dōu chī zǎo cān， hěn shǎo áo yè。", "pyC": "tā hěn zhù zhòng jiàn kāng。"}, {"audio": "醫生開藥給他，叫他一天吃三次。", "claim": "醫生沒有開藥給他。", "answer": false, "viA": "Bác sĩ kê thuốc cho anh ấy, bảo ngày uống 3 lần.", "viC": "Bác sĩ không kê thuốc cho anh ấy.", "pyA": "yī shēng kāi yào gěi tā， jiào tā yì tiān chī sān cì。", "pyC": "yī shēng méi yǒu kāi yào gěi tā。"}, {"audio": "她這幾天沒有胃口，也很累。", "claim": "她這幾天胃口很好。", "answer": false, "viA": "Mấy hôm nay cô ấy không có khẩu vị, cũng rất mệt.", "viC": "Mấy hôm nay cô ấy ăn rất ngon miệng.", "pyA": "tā zhè jī tiān méi yǒu wèi kǒu， yě hěn lèi。", "pyC": "tā zhè jī tiān wèi kǒu hěn hǎo。"}, {"audio": "看醫生以前，要先掛號。", "claim": "看醫生以前不用掛號。", "answer": false, "viA": "Trước khi khám bệnh, phải đăng ký khám trước.", "viC": "Trước khi khám bệnh không cần đăng ký.", "pyA": "kàn yī shēng yǐ qián， yào xiān guà hào。", "pyC": "kàn yī shēng yǐ qián bú yòng guà hào。"}, {"audio": "他每天運動三十分鐘，身體很健康。", "claim": "他常常運動。", "answer": true, "viA": "Anh ấy mỗi ngày tập thể dục 30 phút, cơ thể rất khỏe mạnh.", "viC": "Anh ấy thường xuyên tập thể dục.", "pyA": "tā měi tiān yùn dòng sān shí fēn zhōng， shēn tǐ hěn jiàn kāng。", "pyC": "tā cháng cháng yùn dòng。"}, {"audio": "睡眠不夠，容易生病。", "claim": "睡眠不夠對身體很好。", "answer": false, "viA": "Ngủ không đủ giấc dễ bị bệnh.", "viC": "Ngủ không đủ giấc rất tốt cho cơ thể.", "pyA": "shuì mián bú gòu， róng yì shēng bìng。", "pyC": "shuì mián bú gòu duì shēn tǐ hěn hǎo。"}], "level1B": [{"audio": "小明說他頭很痛，還一直流鼻水。", "q": "小明可能怎麼了？", "opts": ["感冒了", "很開心", "吃飽了", "要去游泳"], "answer": 0, "viA": "Tiểu Minh nói đầu rất đau, còn liên tục chảy nước mũi.", "viQ": "Tiểu Minh có thể bị làm sao?", "pyA": "xiǎo míng shuō tā tóu hěn tòng， hái yì zhí liú bí shuǐ。", "pyQ": "xiǎo míng kě néng zěn me le？", "pyOpts": ["gǎn mào le", "hěn kāi xīn", "chī bǎo le", "yào qù yóu yǒng"]}, {"audio": "醫生說，感冒的時候要多休息，多喝水。", "q": "醫生給了什麼建議？", "opts": ["多運動", "多休息多喝水", "多吃辣的", "多喝咖啡"], "answer": 1, "viA": "Bác sĩ nói khi bị cảm phải nghỉ ngơi nhiều, uống nhiều nước.", "viQ": "Bác sĩ đưa ra lời khuyên gì?", "pyA": "yī shēng shuō， gǎn mào de shí hòu yào duō xiū xi， duō hē shuǐ。", "pyQ": "yī shēng gěi le shén me jiàn yì？", "pyOpts": ["duō yùn dòng", "duō xiū xi duō hē shuǐ", "duō chī là de", "duō hē kā fēi"]}, {"audio": "我今天身體不舒服，想跟老闆請一天假。", "q": "他想做什麼？", "opts": ["加班", "請假", "出差", "開會"], "answer": 1, "viA": "Hôm nay tôi không khỏe, muốn xin sếp nghỉ một ngày.", "viQ": "Anh ấy muốn làm gì?", "pyA": "wǒ jīn tiān shēn tǐ bù shū fu， xiǎng gēn lǎo bǎn qǐng yì tiān jià。", "pyQ": "tā xiǎng zuò shén me？", "pyOpts": ["jiā bān", "qǐng jià", "chū chāi", "kāi huì"]}, {"audio": "護士說：「請給我你的健保卡。」", "q": "護士需要什麼？", "opts": ["身分證", "健保卡", "學生證", "信用卡"], "answer": 1, "viA": "Y tá nói: “Vui lòng đưa thẻ bảo hiểm y tế.”", "viQ": "Y tá cần cái gì?", "pyA": "hù shì shuō ： 「qǐng gěi wǒ nǐ de jiàn bǎo kǎ。」", "pyQ": "hù shì xū yào shén me？", "pyOpts": ["shēn fèn zhèng", "jiàn bǎo kǎ", "xué shēng zhèng", "xìn yòng kǎ"]}, {"audio": "他每個星期去健身房運動三次。", "q": "他多久去一次健身房？", "opts": ["每天", "每個星期三次", "每個月一次", "從來不去"], "answer": 1, "viA": "Anh ấy mỗi tuần đến phòng gym tập 3 lần.", "viQ": "Bao lâu anh ấy đến phòng gym một lần?", "pyA": "tā měi gè xīng qī qù jiàn shēn fáng yùn dòng sān cì。", "pyQ": "tā duō jiǔ qù yí cì jiàn shēn fáng？", "pyOpts": ["měi tiān", "měi gè xīng qī sān cì", "měi gè yuè yī cì", "cóng lái bú qù"]}, {"audio": "醫生說她可能是感冒了，開藥給她吃。", "q": "醫生覺得她怎麼了？", "opts": ["太累了", "感冒了", "太胖了", "沒有生病"], "answer": 1, "viA": "Bác sĩ nói cô ấy có thể bị cảm, kê thuốc cho cô ấy uống.", "viQ": "Bác sĩ nghĩ cô ấy bị làm sao?", "pyA": "yī shēng shuō tā kě néng shì gǎn mào le， kāi yào gěi tā chī。", "pyQ": "yī shēng jué de tā zěn me le？", "pyOpts": ["tài lèi le", "gǎn mào le", "tài pàng le", "méi yǒu shēng bìng"]}, {"audio": "他喜歡運動，尤其是打籃球和游泳。", "q": "他喜歡做什麼？", "opts": ["看書和睡覺", "打籃球和游泳", "唱歌和跳舞", "煮飯和洗碗"], "answer": 1, "viA": "Anh ấy thích thể thao, đặc biệt là bóng rổ và bơi lội.", "viQ": "Anh ấy thích làm gì?", "pyA": "tā xǐ huān yùn dòng， yóu qí shì dǎ lán qiú hé yóu yǒng。", "pyQ": "tā xǐ huān zuò shén me？", "pyOpts": ["kàn shū hé shuì jiào", "dǎ lán qiú hé yóu yǒng", "chàng gē hé tiào wǔ", "zhǔ fàn hé xǐ wǎn"]}, {"audio": "早睡早起，飲食均衡，可以讓身體更健康。", "q": "怎麼樣可以讓身體更健康？", "opts": ["熬夜", "早睡早起、飲食均衡", "常常生氣", "不運動"], "answer": 1, "viA": "Ngủ sớm dậy sớm, ăn uống cân bằng, có thể giúp cơ thể khỏe hơn.", "viQ": "Làm thế nào để cơ thể khỏe hơn?", "pyA": "zǎo shuì zǎo qǐ， yǐn shí jūn héng， kě yǐ ràng shēn tǐ gèng jiàn kāng。", "pyQ": "zěn me yàng kě yǐ ràng shēn tǐ gèng jiàn kāng？", "pyOpts": ["áo yè", "zǎo shuì zǎo qǐ、 yǐn shí jūn héng", "cháng cháng shēng qì", "bú yùn dòng"]}, {"audio": "她這幾天沒有胃口，也不想吃東西。", "q": "她怎麼了？", "opts": ["很餓", "沒有胃口", "很開心", "要去吃大餐"], "answer": 1, "viA": "Mấy hôm nay cô ấy không có khẩu vị, cũng không muốn ăn gì.", "viQ": "Cô ấy làm sao vậy?", "pyA": "tā zhè jī tiān méi yǒu wèi kǒu， yě bù xiǎng chī dōng xī。", "pyQ": "tā zěn me le？", "pyOpts": ["hěn è", "méi yǒu wèi kǒu", "hěn kāi xīn", "yào qù chī dà cān"]}, {"audio": "他咳嗽咳了三天，也開始發燒了。", "q": "他有什麼症狀？", "opts": ["咳嗽和發燒", "肚子痛和頭痛", "流鼻水和打噴嚏", "沒有任何症狀"], "answer": 0, "viA": "Anh ấy ho đã 3 ngày, cũng bắt đầu bị sốt.", "viQ": "Anh ấy có triệu chứng gì?", "pyA": "tā ké sou hāi le sān tiān， yě kāi shǐ fā shāo le。", "pyQ": "tā yǒu shén me zhèng zhuàng？", "pyOpts": ["ké sou hé fā shāo", "dù zǐ tòng hé tóu tòng", "liú bí shuǐ hé dǎ pēn tì", "méi yǒu rèn hé zhèng zhuàng"]}, {"audio": "醫生叮嚀他，感冒的時候不要吃冰的東西。", "q": "醫生叮嚀他什麼？", "opts": ["多吃冰的", "不要吃冰的", "多喝冷飲", "多運動"], "answer": 1, "viA": "Bác sĩ dặn dò anh ấy, lúc bị cảm đừng ăn đồ lạnh.", "viQ": "Bác sĩ dặn dò anh ấy điều gì?", "pyA": "yī shēng dīng níng tā， gǎn mào de shí hòu bú yào chī bīng de dōng xī。", "pyQ": "yī shēng dīng níng tā shén me？", "pyOpts": ["duō chī bīng de", "bú yào chī bīng de", "duō hē lěng yǐn", "duō yùn dòng"]}, {"audio": "王太太每天都走路上班，不搭公車。", "q": "王太太怎麼上班？", "opts": ["搭公車", "走路", "騎腳踏車", "開車"], "answer": 1, "viA": "Bà Vương ngày nào cũng đi bộ đi làm, không đi xe buýt.", "viQ": "Bà Vương đi làm bằng cách nào?", "pyA": "wáng tài tài měi tiān dōu zǒu lù shang bān， bù dā gōng jū。", "pyQ": "wáng tài tài zěn me shàng bān？", "pyOpts": ["dā gōng jū", "zǒu lù", "qí jiǎo tà jū", "kāi jū"]}, {"audio": "他因為壓力太大，晚上都睡不好。", "q": "他為什麼睡不好？", "opts": ["太開心", "壓力太大", "吃太飽", "運動太少"], "answer": 1, "viA": "Vì áp lực quá lớn nên tối nào anh ấy cũng ngủ không ngon.", "viQ": "Tại sao anh ấy ngủ không ngon?", "pyA": "tā yīn wèi yā lì tài dà， wǎn shàng dōu shuì bù hǎo。", "pyQ": "tā wèi shén me shuì bù hǎo？", "pyOpts": ["tài kāi xīn", "yā lì tài dà", "chī tài bǎo", "yùn dòng tài shǎo"]}, {"audio": "醫生說，戒菸、少喝酒對身體比較好。", "q": "醫生建議他做什麼？", "opts": ["多抽菸", "戒菸少喝酒", "多喝酒", "多熬夜"], "answer": 1, "viA": "Bác sĩ nói, bỏ thuốc lá, uống ít rượu thì tốt cho cơ thể hơn.", "viQ": "Bác sĩ khuyên anh ấy làm gì?", "pyA": "yī shēng shuō， jiè yān、 shǎo hē jiǔ duì shēn tǐ bǐ jiào hǎo。", "pyQ": "yī shēng jiàn yì tā zuò shén me？", "pyOpts": ["duō chōu yān", "jiè yān shǎo hē jiǔ", "duō hē jiǔ", "duō áo yè"]}, {"audio": "她最近開始運動，體重也慢慢減輕了。", "q": "她最近有什麼改變？", "opts": ["開始運動，體重減輕", "開始生病", "體重增加", "不運動了"], "answer": 0, "viA": "Gần đây cô ấy bắt đầu tập thể dục, cân nặng cũng giảm dần.", "viQ": "Gần đây cô ấy có thay đổi gì?", "pyA": "tā zuì jìn kāi shǐ yùn dòng， tǐ zhòng yě màn màn jiǎn qīng le。", "pyQ": "tā zuì jìn yǒu shén me gǎi biàn？", "pyOpts": ["kāi shǐ yùn dòng， tǐ zhòng jiǎn qīng", "kāi shǐ shēng bìng", "tǐ zhòng zēng jiā", "bú yùn dòng le"]}], "level2": [{"audio": "他本來每天熬夜，後來因為常常生病，現在改成十一點就睡覺。", "q": "他為什麼改變作息？", "opts": ["因為工作太忙", "因為常常生病", "因為想省電", "因為朋友邀約"], "answer": 1, "viA": "Trước đây anh ấy ngày nào cũng thức khuya, sau đó vì hay bị bệnh nên giờ đổi thành 11 giờ đi ngủ.", "viQ": "Tại sao anh ấy thay đổi giờ giấc sinh hoạt?", "pyA": "tā běn lái měi tiān áo yè， hòu lái yīn wèi cháng cháng shēng bìng， xiàn zài gǎi chéng shí yī diǎn jiù shuì jiào。", "pyQ": "tā wèi shén me gǎi biàn zuò xī？", "pyOpts": ["yīn wèi gōng zuò tài máng", "yīn wèi cháng cháng shēng bìng", "yīn wèi xiǎng shěng diàn", "yīn wèi péng yǒu yāo yuē"]}, {"audio": "醫生說，如果三天以後燒還沒退，就要再回診所檢查。", "q": "如果三天以後還在發燒，要怎麼做？", "opts": ["不用理它", "再回診所檢查", "多吃冰的", "多熬夜"], "answer": 1, "viA": "Bác sĩ nói, nếu sau 3 ngày vẫn chưa hạ sốt thì phải quay lại phòng khám kiểm tra.", "viQ": "Nếu sau 3 ngày vẫn còn sốt thì phải làm sao?", "pyA": "yī shēng shuō， rú guǒ sān tiān yǐ hòu shāo hái méi tuì， jiù yào zài huí zhěn suǒ jiǎn chá。", "pyQ": "rú guǒ sān tiān yǐ hòu hái zài fā shāo， yào zěn me zuò？", "pyOpts": ["bú yòng lǐ tā", "zài huí zhěn suǒ jiǎn chá", "duō chī bīng de", "duō áo yè"]}, {"audio": "她雖然很忙，可是每天還是抽時間運動半小時。", "q": "她怎麼安排運動時間？", "opts": ["完全不運動", "忙的時候才運動", "每天抽時間運動半小時", "只有星期天運動"], "answer": 2, "viA": "Tuy rất bận nhưng cô ấy vẫn dành 30 phút mỗi ngày để tập thể dục.", "viQ": "Cô ấy sắp xếp thời gian tập thể dục thế nào?", "pyA": "tā suī rán hěn máng， kě shì měi tiān hái shì chōu shí jiān yùn dòng bàn xiǎo shí。", "pyQ": "tā zěn me ān pái yùn dòng shí jiān？", "pyOpts": ["wán quán bú yùn dòng", "máng de shí hòu cái yùn dòng", "měi tiān chōu shí jiān yùn dòng bàn xiǎo shí", "zhǐ yǒu xīng qī tiān yùn dòng"]}, {"audio": "醫生建議，感冒的時候最好在家休息，不要去上班，以免傳染給同事。", "q": "醫生為什麼建議在家休息？", "opts": ["因為想放假", "以免傳染給同事", "因為公司放假", "因為想省錢"], "answer": 1, "viA": "Bác sĩ khuyên, khi bị cảm tốt nhất nên nghỉ ở nhà, đừng đi làm, tránh lây cho đồng nghiệp.", "viQ": "Tại sao bác sĩ khuyên nghỉ ở nhà?", "pyA": "yī shēng jiàn yì， gǎn mào de shí hòu zuì hǎo zài jiā xiū xi， bú yào qù shàng bān， yǐ miǎn chuán rǎn gěi tóng shì。", "pyQ": "yī shēng wèi shén me jiàn yì zài jiā xiū xi？", "pyOpts": ["yīn wèi xiǎng fàng jià", "yǐ miǎn chuán rǎn gěi tóng shì", "yīn wèi gōng sī fàng jià", "yīn wèi xiǎng shěng qián"]}, {"audio": "他因為工作壓力太大，開始出現頭痛和失眠的問題。", "q": "他出現了什麼問題？", "opts": ["頭痛和失眠", "肚子痛和發燒", "咳嗽和流鼻水", "沒有任何問題"], "answer": 0, "viA": "Vì áp lực công việc quá lớn, anh ấy bắt đầu bị đau đầu và mất ngủ.", "viQ": "Anh ấy gặp vấn đề gì?", "pyA": "tā yīn wèi gōng zuò yā lì tài dà， kāi shǐ chū xiàn tóu tòng hé shī mián de wèn tí。", "pyQ": "tā chū xiàn le shén me wèn tí？", "pyOpts": ["tóu tòng hé shī mián", "dù zǐ tòng hé fā shāo", "ké sou hé liú bí shuǐ", "méi yǒu rèn hé wèn tí"]}, {"audio": "護士提醒他，拿藥以後要照時間吃，不能想到才吃。", "q": "護士提醒他什麼？", "opts": ["藥可以隨便吃", "要照時間吃藥", "不用吃藥", "藥可以送人"], "answer": 1, "viA": "Y tá nhắc anh ấy, sau khi lấy thuốc phải uống đúng giờ, không được nhớ ra mới uống.", "viQ": "Y tá nhắc anh ấy điều gì?", "pyA": "hù shì tí xǐng tā， ná yào yǐ hòu yào zhào shí jiān chī， bù néng xiǎng dào cái chī。", "pyQ": "hù shì tí xǐng tā shén me？", "pyOpts": ["yào kě yǐ suí biàn chī", "yào zhào shí jiān chī yào", "bú yòng chī yào", "yào kě yǐ sòng rén"]}, {"audio": "她最近開始學瑜珈，因為聽說可以幫助紓解壓力。", "q": "她為什麼開始學瑜珈？", "opts": ["因為想減肥", "因為可以幫助紓解壓力", "因為朋友強迫她", "因為想交朋友"], "answer": 1, "viA": "Gần đây cô ấy bắt đầu học yoga, vì nghe nói có thể giúp giải tỏa áp lực.", "viQ": "Tại sao cô ấy bắt đầu học yoga?", "pyA": "tā zuì jìn kāi shǐ xué yú jiā， yīn wèi tīng shuō kě yǐ bāng zhù shū jiě yā lì。", "pyQ": "tā wèi shén me kāi shǐ xué yú jiā？", "pyOpts": ["yīn wèi xiǎng jiǎn féi", "yīn wèi kě yǐ bāng zhù shū jiě yā lì", "yīn wèi péng yǒu qiáng pò tā", "yīn wèi xiǎng jiāo péng yǒu"]}, {"audio": "醫生說，除了吃藥以外，多喝溫開水也可以幫助恢復。", "q": "醫生還建議做什麼？", "opts": ["多喝溫開水", "多喝冷飲", "多吃冰淇淋", "不要喝水"], "answer": 0, "viA": "Bác sĩ nói, ngoài uống thuốc ra, uống nhiều nước ấm cũng giúp hồi phục.", "viQ": "Bác sĩ còn khuyên làm gì?", "pyA": "yī shēng shuō， chú le chī yào yǐ wài， duō hē wēn kāi shuǐ yě kě yǐ bāng zhù huī fù。", "pyQ": "yī shēng hái jiàn yì zuò shén me？", "pyOpts": ["duō hē wēn kāi shuǐ", "duō hē lěng yǐn", "duō chī bīng qí lín", "bú yào hē shuǐ"]}, {"audio": "他本來不喜歡運動，後來因為體檢報告不太好，才開始每天慢跑。", "q": "他為什麼開始慢跑？", "opts": ["因為想參加比賽", "因為體檢報告不太好", "因為朋友邀請", "因為想省錢"], "answer": 1, "viA": "Trước đây anh ấy không thích tập thể dục, sau đó vì báo cáo khám sức khỏe không tốt nên mới bắt đầu chạy bộ mỗi ngày.", "viQ": "Tại sao anh ấy bắt đầu chạy bộ?", "pyA": "tā běn lái bù xǐ huān yùn dòng， hòu lái yīn wèi tǐ jiǎn bào gào bú tài hǎo， cái kāi shǐ měi tiān màn pǎo。", "pyQ": "tā wèi shén me kāi shǐ màn pǎo？", "pyOpts": ["yīn wèi xiǎng cān jiā bǐ sài", "yīn wèi tǐ jiǎn bào gào bú tài hǎo", "yīn wèi péng yǒu yāo qǐng", "yīn wèi xiǎng shěng qián"]}, {"audio": "主管說，只要診斷證明拿得出來，請假就沒有問題。", "q": "請假需要什麼條件？", "opts": ["要主管的同意", "要拿得出診斷證明", "不需要任何證明", "要先補班"], "answer": 1, "viA": "Quản lý nói, chỉ cần đưa ra được giấy chứng nhận khám bệnh thì xin nghỉ không thành vấn đề.", "viQ": "Xin nghỉ cần điều kiện gì?", "pyA": "zhǔ guǎn shuō， zhǐ yào zhěn duàn zhèng míng ná de chū lái， qǐng jià jiù méi yǒu wèn tí。", "pyQ": "qǐng jià xū yào shén me tiáo jiàn？", "pyOpts": ["yào zhǔ guǎn de tóng yì", "yào ná de chū zhěn duàn zhèng míng", "bù xū yào rèn hé zhèng míng", "yào xiān bǔ bān"]}, {"audio": "醫生說，這種感冒會傳染，最好戴口罩，也要常常洗手。", "q": "醫生的建議是什麼？", "opts": ["戴口罩、常洗手", "不用管它", "多出門逛街", "多跟朋友聚會"], "answer": 0, "viA": "Bác sĩ nói, loại cảm này có thể lây, tốt nhất nên đeo khẩu trang và thường xuyên rửa tay.", "viQ": "Lời khuyên của bác sĩ là gì?", "pyA": "yī shēng shuō， zhè zhǒng gǎn mào huì chuán rǎn， zuì hǎo dài kǒu zhào， yě yào cháng cháng xǐ shǒu。", "pyQ": "yī shēng de jiàn yì shì shén me？", "pyOpts": ["dài kǒu zhào、 cháng xǐ shǒu", "bú yòng guǎn tā", "duō chū mén guàng jiē", "duō gēn péng yǒu jù huì"]}, {"audio": "她因為長時間坐著工作，肩膀和脖子常常很痠痛。", "q": "她為什麼肩膀和脖子痠痛？", "opts": ["因為常常運動", "因為長時間坐著工作", "因為睡太多", "因為天氣冷"], "answer": 1, "viA": "Vì ngồi làm việc thời gian dài nên vai và cổ cô ấy thường bị mỏi.", "viQ": "Tại sao vai và cổ cô ấy bị mỏi?", "pyA": "tā yīn wèi cháng shí jiān zuò zhù gōng zuò， jiān bǎng hé bó zi cháng cháng hěn suān tòng。", "pyQ": "tā wèi shén me jiān bǎng hé bó zi suān tòng？", "pyOpts": ["yīn wèi cháng cháng yùn dòng", "yīn wèi cháng shí jiān zuò zhù gōng zuò", "yīn wèi shuì tài duō", "yīn wèi tiān qì lěng"]}, {"audio": "醫生說，如果只是輕微感冒，其實不一定要吃藥，多休息也可以。", "q": "醫生的意思是什麼？", "opts": ["感冒一定要吃藥", "輕微感冒多休息也可以", "感冒不用管它", "感冒要打針"], "answer": 1, "viA": "Bác sĩ nói, nếu chỉ là cảm nhẹ thì thực ra không nhất định phải uống thuốc, nghỉ ngơi nhiều cũng được.", "viQ": "Ý bác sĩ là gì?", "pyA": "yī shēng shuō， rú guǒ zhǐ shì qīng wēi gǎn mào， qí shí bù yí dìng yào chī yào， duō xiū xi yě kě yǐ。", "pyQ": "yī shēng de yì sī shì shén me？", "pyOpts": ["gǎn mào yí dìng yào chī yào", "qīng wēi gǎn mào duō xiū xi yě kě yǐ", "gǎn mào bú yòng guǎn tā", "gǎn mào yào dǎ zhēn"]}, {"audio": "他為了準備比賽，最近每天都增加運動的時間。", "q": "他最近做了什麼改變？", "opts": ["減少運動時間", "增加運動時間", "完全不運動", "只在假日運動"], "answer": 1, "viA": "Để chuẩn bị cho cuộc thi, gần đây anh ấy tăng thời gian tập luyện mỗi ngày.", "viQ": "Gần đây anh ấy có thay đổi gì?", "pyA": "tā wèi le zhǔn bèi bǐ sài， zuì jìn měi tiān dōu zēng jiā yùn dòng de shí jiān。", "pyQ": "tā zuì jìn zuò le shén me gǎi biàn？", "pyOpts": ["jiǎn shǎo yùn dòng shí jiān", "zēng jiā yùn dòng shí jiān", "wán quán bú yùn dòng", "zhǐ zài jià rì yùn dòng"]}, {"audio": "營養師建議，三餐要定時定量，也要多吃蔬菜水果。", "q": "營養師建議什麼？", "opts": ["不吃早餐", "三餐定時定量、多吃蔬果", "只吃肉不吃菜", "想吃就吃"], "answer": 1, "viA": "Chuyên gia dinh dưỡng khuyên, ba bữa ăn phải đúng giờ đúng lượng, cũng nên ăn nhiều rau củ quả.", "viQ": "Chuyên gia dinh dưỡng khuyên điều gì?", "pyA": "yíng yǎng shī jiàn yì， sān cān yào dìng shí dìng liàng， yě yào duō chī shū cài shuǐ guǒ。", "pyQ": "yíng yǎng shī jiàn yì shén me？", "pyOpts": ["bù chī zǎo cān", "sān cān dìng shí dìng liàng、 duō chī shū guǒ", "zhǐ chī ròu bù chī cài", "xiǎng chī jiù chī"]}, {"audio": "她因為最近常常失眠，醫生建議她睡前不要滑手機。", "q": "醫生建議她睡前不要做什麼？", "opts": ["看書", "滑手機", "喝溫牛奶", "聽音樂"], "answer": 1, "viA": "Vì gần đây cô ấy hay mất ngủ, bác sĩ khuyên trước khi ngủ đừng dùng điện thoại.", "viQ": "Bác sĩ khuyên trước khi ngủ đừng làm gì?", "pyA": "tā yīn wèi zuì jìn cháng cháng shī mián， yī shēng jiàn yì tā shuì qián bú yào huá shǒu jī。", "pyQ": "yī shēng jiàn yì tā shuì qián bú yào zuò shén me？", "pyOpts": ["kàn shū", "huá shǒu jī", "hē wēn niú nǎi", "tīng yīn lè"]}, {"audio": "他雖然感冒好了，可是還是咳嗽了一個星期才完全恢復。", "q": "他恢復的情況是怎麼樣？", "opts": ["感冒好了但還咳嗽一星期", "感冒完全沒好", "馬上就完全恢復", "咳嗽變得更嚴重"], "answer": 0, "viA": "Tuy anh ấy đã khỏi cảm nhưng vẫn ho thêm một tuần mới hồi phục hoàn toàn.", "viQ": "Tình hình hồi phục của anh ấy thế nào?", "pyA": "tā suī rán gǎn mào hǎo le， kě shì hái shì ké sou le yí gè xīng qī cái wán quán huī fù。", "pyQ": "tā huī fù de qíng kuàng shì zěn me yàng？", "pyOpts": ["gǎn mào hǎo le dàn hái ké sou yì xīng qī", "gǎn mào wán quán méi hǎo", "mǎ shàng jiù wán quán huī fù", "ké sou biàn de gèng yán zhòng"]}, {"audio": "公司規定，如果發燒超過三十七點五度，就不可以來上班。", "q": "公司的規定是什麼？", "opts": ["發燒也要來上班", "發燒超過三十七點五度不能上班", "感冒才能請假", "不管幾度都能上班"], "answer": 1, "viA": "Công ty quy định, nếu sốt trên 37.5 độ thì không được đến làm việc.", "viQ": "Quy định của công ty là gì?", "pyA": "gōng sī guī dìng， rú guǒ fā shāo chāo guò sān shí qī diǎn wǔ dù， jiù bù kě yǐ lái shàng bān。", "pyQ": "gōng sī de guī dìng shì shén me？", "pyOpts": ["fā shāo yě yào lái shàng bān", "fā shāo chāo guò sān shí qī diǎn wǔ dù bù néng shàng bān", "gǎn mào cái néng qǐng jià", "bù guǎn jī dù dōu néng shàng bān"]}, {"audio": "他每次運動完，都會做十分鐘的伸展操，避免肌肉痠痛。", "q": "他運動完會做什麼？", "opts": ["馬上洗澡", "做伸展操", "馬上睡覺", "吃大餐"], "answer": 1, "viA": "Mỗi lần tập xong, anh ấy đều dành 10 phút giãn cơ để tránh mỏi cơ.", "viQ": "Anh ấy làm gì sau khi tập thể dục?", "pyA": "tā měi cì yùn dòng wán， dōu huì zuò shí fēn zhōng de shēn zhǎn cāo， bì miǎn jī ròu suān tòng。", "pyQ": "tā yùn dòng wán huì zuò shén me？", "pyOpts": ["mǎ shàng xǐ zǎo", "zuò shēn zhǎn cāo", "mǎ shàng shuì jiào", "chī dà cān"]}, {"audio": "醫生說，她的檢查報告一切正常，不用太擔心。", "q": "醫生怎麼說她的檢查報告？", "opts": ["報告有問題", "報告一切正常", "要立刻住院", "報告還沒出來"], "answer": 1, "viA": "Bác sĩ nói, báo cáo kiểm tra của cô ấy hoàn toàn bình thường, không cần lo lắng quá.", "viQ": "Bác sĩ nói gì về báo cáo kiểm tra của cô ấy?", "pyA": "yī shēng shuō， tā de jiǎn chá bào gào yí qiè zhèng cháng， bú yòng tài dān xīn。", "pyQ": "yī shēng zěn me shuō tā de jiǎn chá bào gào？", "pyOpts": ["bào gào yǒu wèn tí", "bào gào yí qiè zhèng cháng", "yào lì kè zhù yuàn", "bào gào hái méi chū lái"]}], "level3": [{"audio": "小陳原本以為只是普通感冒，沒想到去看醫生以後，醫生說他其實是過敏，開了不一樣的藥給他。", "q": "小陳的病情跟他原本想的有什麼不同？", "opts": ["他猜對了，就是感冒", "醫生說其實是過敏", "醫生說他沒有生病", "醫生叫他去住院"], "answer": 1, "viA": "Tiểu Trần ban đầu tưởng chỉ là cảm thường, không ngờ đi khám bác sĩ mới biết thực ra là dị ứng, bác sĩ kê thuốc khác cho anh.", "viQ": "Bệnh tình của Tiểu Trần khác với anh nghĩ ban đầu như thế nào?", "pyA": "xiǎo chén yuán běn yǐ wéi zhǐ shì pǔ tōng gǎn mào， méi xiǎng dào qù kàn yī shēng yǐ hòu， yī shēng shuō tā qí shí shì guò mǐn， kāi le bù yí yàng de yào gěi tā。", "pyQ": "xiǎo chén de bìng qíng gēn tā yuán běn xiǎng de yǒu shén me bù tóng？", "pyOpts": ["tā cāi duì le， jiù shì gǎn mào", "yī shēng shuō qí shí shì guò mǐn", "yī shēng shuō tā méi yǒu shēng bìng", "yī shēng jiào tā qù zhù yuàn"]}, {"audio": "王經理最近常常加班到很晚，同事提醒他要注意身體，他才發現自己已經一個多月沒有好好運動了。", "q": "王經理發現了什麼？", "opts": ["他運動太多了", "他一個多月沒有好好運動", "他每天都有運動", "同事叫他多加班"], "answer": 1, "viA": "Gần đây giám đốc Vương thường tăng ca đến khuya, đồng nghiệp nhắc anh chú ý sức khỏe, anh mới phát hiện mình đã hơn một tháng không tập thể dục đàng hoàng.", "viQ": "Giám đốc Vương phát hiện ra điều gì?", "pyA": "wáng jīng lǐ zuì jìn cháng cháng jiā bān dào hěn wǎn， tóng shì tí xǐng tā yào zhù yì shēn tǐ， tā cái fā xiàn zì jǐ yǐ jīng yí gè duō yuè méi yǒu hǎo hǎo yùn dòng le。", "pyQ": "wáng jīng lǐ fā xiàn le shén me？", "pyOpts": ["tā yùn dòng tài duō le", "tā yí gè duō yuè méi yǒu hǎo hǎo yùn dòng", "tā měi tiān dōu yǒu yùn dòng", "tóng shì jiào tā duō jiā bān"]}, {"audio": "雖然天氣很冷，醫生還是建議他每天出門散步半小時，因為適度的運動比一直待在家裡更有幫助。", "q": "醫生為什麼建議他出門散步？", "opts": ["因為天氣很冷不用出門", "因為適度運動比一直待在家更有幫助", "因為醫生想陪他散步", "因為散步可以省錢"], "answer": 1, "viA": "Dù trời rất lạnh, bác sĩ vẫn khuyên anh mỗi ngày ra ngoài đi bộ 30 phút, vì vận động vừa phải có ích hơn là cứ ở nhà mãi.", "viQ": "Tại sao bác sĩ khuyên anh ra ngoài đi bộ?", "pyA": "suī rán tiān qì hěn lěng， yī shēng hái shì jiàn yì tā měi tiān chū mén sàn bù bàn xiǎo shí， yīn wèi shì dù de yùn dòng bǐ yì zhí dài zài jiā lǐ gèng yǒu bāng zhù。", "pyQ": "yī shēng wèi shén me jiàn yì tā chū mén sàn bù？", "pyOpts": ["yīn wèi tiān qì hěn lěng bú yòng chū mén", "yīn wèi shì dù yùn dòng bǐ yì zhí dài zài jiā gèng yǒu bāng zhù", "yīn wèi yī shēng xiǎng péi tā sàn bù", "yīn wèi sàn bù kě yǐ shěng qián"]}, {"audio": "她本來打算生病也要去上班，可是主管勸她在家休息，還說公司會體諒，不用擔心工作進度。", "q": "主管對她說了什麼？", "opts": ["叫她一定要來上班", "勸她在家休息，公司會體諒", "要扣她的薪水", "要她馬上辭職"], "answer": 1, "viA": "Cô ấy vốn định dù ốm vẫn đi làm, nhưng quản lý khuyên cô nghỉ ở nhà, còn nói công ty sẽ thông cảm, không cần lo tiến độ công việc.", "viQ": "Quản lý đã nói gì với cô ấy?", "pyA": "tā běn lái dǎ suàn shēng bìng yě yào qù shàng bān， kě shì zhǔ guǎn quàn tā zài jiā xiū xi， hái shuō gōng sī huì tǐ liàng， bú yòng dān xīn gōng zuò jìn dù。", "pyQ": "zhǔ guǎn duì tā shuō le shén me？", "pyOpts": ["jiào tā yí dìng yào lái shàng bān", "quàn tā zài jiā xiū xi， gōng sī huì tǐ liàng", "yào kòu tā de xīn shuǐ", "yào tā mǎ shàng cí zhí"]}, {"audio": "醫生提醒，很多人以為只要不痛就是沒事，其實有些疾病初期完全沒有症狀，所以定期檢查很重要。", "q": "醫生想表達什麼？", "opts": ["沒有症狀就代表完全健康", "定期檢查很重要，即使沒有症狀", "生病一定會痛", "不需要定期檢查"], "answer": 1, "viA": "Bác sĩ nhắc nhở, nhiều người nghĩ không đau là không sao, thực ra một số bệnh giai đoạn đầu hoàn toàn không có triệu chứng, nên khám định kỳ rất quan trọng.", "viQ": "Bác sĩ muốn truyền đạt điều gì?", "pyA": "yī shēng tí xǐng， hěn duō rén yǐ wéi zhǐ yào bú tòng jiù shì méi shì， qí shí yǒu xiē jí bìng chū qī wán quán méi yǒu zhèng zhuàng， suǒ yǐ dìng qī jiǎn chá hěn zhòng yào。", "pyQ": "yī shēng xiǎng biǎo dá shén me？", "pyOpts": ["méi yǒu zhèng zhuàng jiù dài biǎo wán quán jiàn kāng", "dìng qī jiǎn chá hěn zhòng yào， jí shǐ méi yǒu zhèng zhuàng", "shēng bìng yí dìng huì tòng", "bù xū yào dìng qī jiǎn chá"]}, {"audio": "他一開始覺得運動很累、很麻煩，可是堅持了三個月以後，發現自己的體力和精神都變好了，也比較不容易感冒。", "q": "堅持運動三個月以後，他有什麼改變？", "opts": ["變得更容易生病", "體力精神變好，比較不容易感冒", "完全沒有任何改變", "開始討厭運動"], "answer": 1, "viA": "Ban đầu anh thấy tập thể dục mệt và phiền, nhưng sau khi kiên trì 3 tháng, anh phát hiện thể lực và tinh thần đều tốt hơn, cũng ít bị cảm hơn.", "viQ": "Sau 3 tháng kiên trì tập thể dục, anh ấy có thay đổi gì?", "pyA": "tā yì kāi shǐ jué de yùn dòng hěn lèi、 hěn má fán， kě shì jiān chí le sān gè yuè yǐ hòu， fā xiàn zì jǐ de tǐ lì hé jīng shén dōu biàn hǎo le， yě bǐ jiào bù róng yì gǎn mào。", "pyQ": "jiān chí yùn dòng sān gè yuè yǐ hòu， tā yǒu shén me gǎi biàn？", "pyOpts": ["biàn de gèng róng yì shēng bìng", "tǐ lì jīng shén biàn hǎo， bǐ jiào bù róng yì gǎn mào", "wán quán méi yǒu rèn hé gǎi biàn", "kāi shǐ tǎo yàn yùn dòng"]}, {"audio": "醫生說，壓力雖然看不見，可是長期的壓力其實會影響免疫力，讓人更容易生病，所以學會放鬆很重要。", "q": "醫生說壓力會造成什麼影響？", "opts": ["壓力對身體完全沒有影響", "長期壓力會影響免疫力，容易生病", "壓力可以增強免疫力", "壓力只會影響心情，不影響身體"], "answer": 1, "viA": "Bác sĩ nói, tuy áp lực không nhìn thấy được, nhưng áp lực lâu dài thực sự ảnh hưởng đến miễn dịch, khiến người ta dễ bị bệnh hơn, nên học cách thư giãn rất quan trọng.", "viQ": "Bác sĩ nói áp lực gây ra ảnh hưởng gì?", "pyA": "yī shēng shuō， yā lì suī rán kàn bú jiàn， kě shì cháng qī de yā lì qí shí huì yǐng xiǎng miǎn yì lì， ràng rén gèng róng yì shēng bìng， suǒ yǐ xué huì fàng sōng hěn zhòng yào。", "pyQ": "yī shēng shuō yā lì huì zào chéng shén me yǐng xiǎng？", "pyOpts": ["yā lì duì shēn tǐ wán quán méi yǒu yǐng xiǎng", "cháng qī yā lì huì yǐng xiǎng miǎn yì lì， róng yì shēng bìng", "yā lì kě yǐ zēng qiáng miǎn yì lì", "yā lì zhǐ huì yǐng xiǎng xīn qíng， bù yǐng xiǎng shēn tǐ"]}, {"audio": "她原本每天喝好幾杯含糖飲料，後來體檢發現血糖偏高，醫生建議她改喝白開水，慢慢調整飲食習慣。", "q": "醫生給她的建議是什麼？", "opts": ["繼續喝含糖飲料", "改喝白開水，調整飲食習慣", "完全不能喝水", "多喝含糖飲料補充體力"], "answer": 1, "viA": "Cô ấy vốn mỗi ngày uống mấy ly nước có đường, sau đó khám sức khỏe phát hiện đường huyết hơi cao, bác sĩ khuyên cô đổi sang uống nước lọc, từ từ điều chỉnh thói quen ăn uống.", "viQ": "Lời khuyên của bác sĩ dành cho cô ấy là gì?", "pyA": "tā yuán běn měi tiān hē hǎo jī bēi hán táng yǐn liào， hòu lái tǐ jiǎn fā xiàn xuè táng piān gāo， yī shēng jiàn yì tā gǎi hē bái kāi shuǐ， màn màn diào zhěng yǐn shí xí guàn。", "pyQ": "yī shēng gěi tā de jiàn yì shì shén me？", "pyOpts": ["jì xù hē hán táng yǐn liào", "gǎi hē bái kāi shuǐ， diào zhěng yǐn shí xí guàn", "wán quán bù néng hē shuǐ", "duō hē hán táng yǐn liào bǔ chōng tǐ lì"]}, {"audio": "同事發現他這幾天臉色不太好，一直勸他去看醫生，他一開始不以為意，後來才知道自己血壓有點高。", "q": "他後來發現自己怎麼了？", "opts": ["血壓有點高", "完全沒有問題", "只是太累而已", "他的同事生病了"], "answer": 0, "viA": "Đồng nghiệp phát hiện mấy hôm nay sắc mặt anh không tốt, cứ khuyên anh đi khám bác sĩ, ban đầu anh không để ý, sau mới biết huyết áp mình hơi cao.", "viQ": "Sau đó anh ấy phát hiện mình bị làm sao?", "pyA": "tóng shì fā xiàn tā zhè jī tiān liǎn sè bú tài hǎo， yì zhí quàn tā qù kàn yī shēng， tā yì kāi shǐ bù yǐ wéi yì， hòu lái cái zhī dào zì jǐ xuè yā yǒu diǎn gāo。", "pyQ": "tā hòu lái fā xiàn zì jǐ zěn me le？", "pyOpts": ["xuè yā yǒu diǎn gāo", "wán quán méi yǒu wèn tí", "zhǐ shì tài lèi ér yǐ", "tā de tóng shì shēng bìng le"]}, {"audio": "醫生說，很多上班族因為長期久坐，加上缺乏運動，容易有肩頸痠痛和腰痛的問題，建議每工作一小時就起來動一動。", "q": "醫生建議上班族怎麼做？", "opts": ["整天坐著不要動", "每工作一小時起來動一動", "只在假日運動就好", "完全不要工作"], "answer": 1, "viA": "Bác sĩ nói, nhiều dân văn phòng vì ngồi lâu dài, cộng thêm thiếu vận động, dễ gặp vấn đề mỏi vai cổ và đau lưng, khuyên cứ làm việc một tiếng thì đứng dậy vận động một chút.", "viQ": "Bác sĩ khuyên dân văn phòng làm thế nào?", "pyA": "yī shēng shuō， hěn duō shàng bān zú yīn wèi cháng qī jiǔ zuò， jiā shàng quē fá yùn dòng， róng yì yǒu jiān jǐng suān tòng hé yāo tòng de wèn tí， jiàn yì měi gōng zuò yì xiǎo shí jiù qǐ lái dòng yi dòng。", "pyQ": "yī shēng jiàn yì shàng bān zú zěn me zuò？", "pyOpts": ["zhěng tiān zuò zhù bú yào dòng", "měi gōng zuò yì xiǎo shí qǐ lái dòng yi dòng", "zhǐ zài jià rì yùn dòng jiù hǎo", "wán quán bú yào gōng zuò"]}]};
+
+// ============ STATE ============
+const SETS = {
+  l1a: { data: QUIZ_DATA.level1A, type: 'tf', title: '基礎・是非題', sub: 'Cơ bản · Đúng/Sai', color: 'primary' },
+  l1b: { data: QUIZ_DATA.level1B, type: 'mc', title: '基礎・選擇題', sub: 'Cơ bản · Trắc nghiệm ABCD', color: 'primary' },
+  l2:  { data: QUIZ_DATA.level2,  type: 'mc', title: '擴展・選擇題', sub: 'Mở rộng · Trắc nghiệm ABCD', color: 'blue' },
+  l3:  { data: QUIZ_DATA.level3,  type: 'mc', title: '進階・選擇題', sub: 'Nâng cao · Trắc nghiệm ABCD', color: 'amber' },
+};
+let curSetKey = null;
+let curIdx = 0;
+let score = 0;
+let answered = false;
+let timedOut = false;
+let timerInterval = null;
+let timeLeft = 18;
+const TIMER_DURATION = 18;
+const CIRC = 2 * Math.PI * 25; // r=25 in 56x56 viewbox
+
+let voices = [];
+let zhVoice = null;
+function loadVoices() {
+  voices = window.speechSynthesis.getVoices();
+  zhVoice = voices.find(v => v.lang === 'zh-CN') || voices.find(v => v.lang && v.lang.startsWith('zh')) || null;
+}
+if ('speechSynthesis' in window) {
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+function speak(text) {
+  if (!('speechSynthesis' in window)) { alert('此瀏覽器不支援語音播放 / Trình duyệt này không hỗ trợ phát âm thanh.'); return; }
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'zh-CN';
+  if (zhVoice) utter.voice = zhVoice;
+  utter.rate = 0.92;
+  const btn = document.getElementById('playBtn');
+  if (btn) btn.classList.add('playing');
+  utter.onend = () => { if (btn) btn.classList.remove('playing'); };
+  utter.onerror = () => { if (btn) btn.classList.remove('playing'); };
+  window.speechSynthesis.speak(utter);
+}
+
+// ============ MENU ============
+function renderMenu() {
+  const m = document.getElementById('menuView');
+  m.innerHTML = `
+    <div class="level-grid">
+      <div class="level-card" style="grid-column:1/-1;">
+        <span class="badge" style="background:#e3f6f3;color:#0b5a54;">LEVEL 1 · 基礎 Cơ bản</span>
+        <h3>基礎練習（共 30 題）</h3>
+        <p>句子簡單、詞彙常見。分成兩部分練習：先判斷是非，再選擇正確答案。<br>Câu đơn giản, từ vựng quen thuộc. Gồm 2 phần: đúng/sai và trắc nghiệm.</p>
+        <div class="part-btns">
+          <button class="part-btn" onclick="startSet('l1a')">▶ A部分：是非題（15題）</button>
+          <button class="part-btn" onclick="startSet('l1b')">▶ B部分：選擇題（15題）</button>
+        </div>
+      </div>
+      <div class="level-card" onclick="startSet('l2')">
+        <span class="badge" style="background:var(--blue-soft);color:var(--blue);">LEVEL 2 · 擴展 Mở rộng</span>
+        <h3>擴展練習</h3>
+        <p>句子較長、含因果與轉折。訓練聽懂完整情境。<br>Câu dài hơn, có nhân quả/chuyển ý. Luyện nghe hiểu tình huống đầy đủ.</p>
+        <div class="count">🔊 共 20 題 · 選擇題 ABCD</div>
+      </div>
+      <div class="level-card" onclick="startSet('l3')">
+        <span class="badge" style="background:var(--amber-soft);color:var(--amber);">LEVEL 3 · 進階 Nâng cao</span>
+        <h3>進階練習</h3>
+        <p>長句／短篇，需要推論言外之意。挑戰真實聽力反應速度。<br>Câu dài/đoạn ngắn, cần suy luận. Thử thách phản xạ nghe thực tế.</p>
+        <div class="count">🔊 共 10 題 · 選擇題 ABCD</div>
+      </div>
+    </div>
+    <p style="margin-top:18px;font-size:12px;color:var(--muted);text-align:center;">
+      💡 每題可重複點擊播放鍵聆聽；作答倒數 ${TIMER_DURATION} 秒，訓練聽力反應速度。時間到了不會直接公布答案，可自行按鈕查看。<br>
+      Có thể bấm nút phát lại nhiều lần; mỗi câu có ${TIMER_DURATION} giây để trả lời. Hết giờ sẽ không tự hiện đáp án, có thể bấm nút để xem.
+    </p>`;
+}
+renderMenu();
+
+// ============ START / NAV ============
+function startSet(key) {
+  curSetKey = key;
+  curIdx = 0;
+  score = 0;
+  document.getElementById('menuView').classList.remove('active');
+  document.getElementById('quizView').classList.add('active');
+  renderQuestion(true);
+}
+function backToMenu() {
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  clearInterval(timerInterval);
+  document.getElementById('quizView').classList.remove('active');
+  document.getElementById('menuView').classList.add('active');
+  renderMenu();
+}
+function confirmBackToMenu() {
+  backToMenu();
+}
+
+function renderQuestion(autoPlay) {
+  clearInterval(timerInterval);
+  answered = false;
+  timedOut = false;
+  const set = SETS[curSetKey];
+  const total = set.data.length;
+  if (curIdx >= total) { renderSummary(); return; }
+  const item = set.data[curIdx];
+  const qv = document.getElementById('quizView');
+
+  let answerZoneHTML = '';
+  if (set.type === 'tf') {
+    answerZoneHTML = `
+      <div class="tf-btns" id="answerZone">
+        <button class="tf-btn true-btn" onclick="submitAnswer(true)">✅ 對<br><span style="font-size:11px;font-weight:400;">Đúng</span></button>
+        <button class="tf-btn false-btn" onclick="submitAnswer(false)">❌ 錯<br><span style="font-size:11px;font-weight:400;">Sai</span></button>
+      </div>`;
+  } else {
+    answerZoneHTML = `<div class="mc-grid" id="answerZone">` +
+      item.opts.map((o, i) => `<button class="mc-btn" onclick="submitAnswer(${i})"><span class="lbl">${String.fromCharCode(65+i)}.</span>${o}<br><span class="mc-py">${item.pyOpts ? item.pyOpts[i] : ''}</span></button>`).join('') +
+      `</div>`;
+  }
+
+  const claimText = set.type === 'tf' ? item.claim : item.q;
+  const claimPy = set.type === 'tf' ? item.pyC : item.pyQ;
+  const claimTag = set.type === 'tf' ? '📋 判斷下面這句話是否正確 · Câu này đúng hay sai?' : '❓ 問題 Câu hỏi';
+
+  qv.innerHTML = `
+    <div class="quiz-top">
+      <button class="home-btn" onclick="confirmBackToMenu()">🏠 返回選單<span class="home-sub">Về trang đầu</span></button>
+      <div class="quiz-title">${set.title}<span class="sub2">${set.sub} · 第 ${curIdx+1} / ${total} 題</span></div>
+      <div class="score-pill">✅ ${score} / ${curIdx}</div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${(curIdx/total)*100}%"></div></div>
+
+    <div class="qcard">
+      <div class="listen-zone">
+        <div class="timer-ring">
+          <svg viewBox="0 0 56 56">
+            <circle cx="28" cy="28" r="25" stroke="#e0ece9" stroke-width="5" fill="none"/>
+            <circle cx="28" cy="28" r="25" stroke="var(--primary)" stroke-width="5" fill="none" stroke-linecap="round" id="timerRing" transform="rotate(-90 28 28)"/>
+          </svg>
+          <div class="timer-num" id="timerNum">${TIMER_DURATION}</div>
+        </div>
+        <button class="play-btn" id="playBtn" onclick="playCurrentAudio()">🔊</button>
+        <div class="play-label">點擊播放 · Bấm để nghe（可重複播放 · có thể nghe lại）</div>
+      </div>
+
+      <div class="claim-box">
+        <span class="qtag">${claimTag}</span>
+        ${claimText}
+        <div class="claim-py">${claimPy || ''}</div>
+      </div>
+
+      <div id="feedbackBanner" class="feedback-banner"></div>
+      ${answerZoneHTML}
+
+      <div class="btn-row" id="revealBtnRow" style="display:none;">
+        <button class="btn secondary" id="revealBtn" onclick="showReveal()">👁️ 顯示答案與原文 Hiện đáp án</button>
+      </div>
+
+      <div class="reveal" id="revealPanel">
+        <div class="reveal-block">
+          <div class="tag">🔊 聽力原文 NGHE ĐƯỢC</div>
+          <div class="zh">${item.audio}</div>
+          <div class="py">${item.pyA}</div>
+          <div class="vi">${item.viA}</div>
+        </div>
+        <div class="reveal-block">
+          <div class="tag">${set.type === 'tf' ? '📋 判斷句 CÂU NHẬN ĐỊNH' : '❓ 問題 CÂU HỎI'}</div>
+          <div class="zh">${claimText}</div>
+          <div class="py">${claimPy || ''}</div>
+          <div class="vi">${set.type === 'tf' ? item.viC : item.viQ}</div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn" id="nextBtn" onclick="nextQuestion()" disabled>下一題 Câu tiếp theo →</button>
+      </div>
+    </div>`;
+
+  startTimer();
+  if (autoPlay) { setTimeout(() => playCurrentAudio(), 400); }
+}
+
+function playCurrentAudio() {
+  const set = SETS[curSetKey];
+  const item = set.data[curIdx];
+  speak(item.audio);
+}
+
+function startTimer() {
+  timeLeft = TIMER_DURATION;
+  updateTimerRing();
+  timerInterval = setInterval(() => {
+    timeLeft -= 0.1;
+    if (timeLeft <= 0) {
+      timeLeft = 0;
+      updateTimerRing();
+      clearInterval(timerInterval);
+      if (!answered) lockAsTimeout();
+    } else {
+      updateTimerRing();
+    }
+  }, 100);
+}
+function updateTimerRing() {
+  const ring = document.getElementById('timerRing');
+  const num = document.getElementById('timerNum');
+  if (!ring) return;
+  const frac = Math.max(timeLeft, 0) / TIMER_DURATION;
+  ring.style.strokeDashoffset = CIRC * (1 - frac);
+  num.textContent = Math.ceil(timeLeft);
+  ring.style.stroke = frac > 0.5 ? 'var(--primary)' : frac > 0.2 ? 'var(--amber)' : 'var(--danger)';
+}
+
+// Hết giờ: KHÔNG tự động hiện đáp án — chỉ khoá câu trả lời và hiện nút để tự bấm xem
+function lockAsTimeout() {
+  timedOut = true;
+  const zone = document.getElementById('answerZone');
+  if (zone) zone.classList.add('locked');
+  const fb = document.getElementById('feedbackBanner');
+  fb.className = 'feedback-banner bad';
+  fb.textContent = '⏰ 時間到！Hết giờ! 請按下方按鈕查看答案。';
+  document.getElementById('revealBtnRow').style.display = 'flex';
+}
+
+function showReveal() {
+  const set = SETS[curSetKey];
+  const item = set.data[curIdx];
+  if (timedOut && !answered) {
+    markCorrectChoice(set, item);
+    document.getElementById('revealBtnRow').style.display = 'none';
+  }
+  document.getElementById('revealPanel').classList.add('show');
+  document.getElementById('nextBtn').disabled = false;
+}
+
+function markCorrectChoice(set, item) {
+  const zone = document.getElementById('answerZone');
+  if (set.type === 'tf') {
+    const btns = zone.querySelectorAll('.tf-btn');
+    btns[item.answer ? 0 : 1].classList.add('correct-choice');
+  } else {
+    const btns = zone.querySelectorAll('.mc-btn');
+    btns[item.answer].classList.add('correct-choice');
+  }
+}
+
+function submitAnswer(choice) {
+  if (answered || timedOut) return;
+  answered = true;
+  clearInterval(timerInterval);
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  const set = SETS[curSetKey];
+  const item = set.data[curIdx];
+  const zone = document.getElementById('answerZone');
+  zone.classList.add('locked');
+  const fb = document.getElementById('feedbackBanner');
+  let isCorrect;
+  if (set.type === 'tf') {
+    isCorrect = (choice === item.answer);
+    const btns = zone.querySelectorAll('.tf-btn');
+    const chosenBtn = btns[choice ? 0 : 1];
+    if (isCorrect) chosenBtn.classList.add('correct-choice');
+    else { chosenBtn.classList.add('wrong-choice'); markCorrectChoice(set, item); }
+  } else {
+    isCorrect = (choice === item.answer);
+    const btns = zone.querySelectorAll('.mc-btn');
+    if (isCorrect) btns[choice].classList.add('correct-choice');
+    else { btns[choice].classList.add('wrong-choice'); markCorrectChoice(set, item); }
+  }
+  if (isCorrect) { score++; fb.className = 'feedback-banner ok'; fb.textContent = '✅ 答對了！Chính xác!'; }
+  else { fb.className = 'feedback-banner bad'; fb.textContent = '❌ 答錯了 · Chưa đúng'; }
+  document.getElementById('revealPanel').classList.add('show');
+  document.getElementById('nextBtn').disabled = false;
+}
+
+function nextQuestion() {
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  curIdx++;
+  renderQuestion(true); // tự động đọc câu tiếp theo, không cần bấm play
+}
+
+function renderSummary() {
+  const set = SETS[curSetKey];
+  const total = set.data.length;
+  const pct = Math.round((score / total) * 100);
+  let msg;
+  if (pct >= 90) msg = '🌡️ 體溫 36.5°C · 聽力反應非常好！Phản xạ nghe rất tốt!';
+  else if (pct >= 70) msg = '🌡️ 體溫 37°C · 表現不錯，再接再厲！Khá tốt, cố gắng thêm!';
+  else if (pct >= 50) msg = '🌡️ 體溫 37.8°C · 還可以，多聽幾次會更好！Còn ổn, nghe thêm sẽ tốt hơn!';
+  else msg = '🌡️ 體溫 38.5°C · 建議多練習聽力喔！Nên luyện nghe thêm nhé!';
+  document.getElementById('quizView').innerHTML = `
+    <div class="qcard summary show">
+      <div style="font-size:40px;">🏁</div>
+      <div class="big-score">${score} / ${total}</div>
+      <div class="msg">${msg}</div>
+      <div class="btn-row">
+        <button class="btn" onclick="startSet('${curSetKey}')">🔁 重新測驗 Làm lại</button>
+        <button class="btn secondary" onclick="backToMenu()">☰ 返回選單 Về menu</button>
+      </div>
+    </div>`;
+}
+
+</script>
+</body>
+</html>
